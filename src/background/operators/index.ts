@@ -44,6 +44,8 @@ import { ShowCommandOperator } from "./impls/ShowCommandOperator";
 import { ShowOpenCommandOperator } from "./impls/ShowOpenCommandOperator";
 import { ShowTabOpenCommandOperator } from "./impls/ShowTabOpenCommandOperator";
 import { ShowWinOpenCommandOperator } from "./impls/ShowWinOpenCommandOperator";
+import { SplitHintOperator } from "./impls/SplitHintOperator";
+import { SplitTabOperator } from "./impls/SplitTabOperator";
 import { StartFindOperator } from "./impls/StartFindOperator";
 import { StartFollowOperator } from "./impls/StartFollowOperator";
 import { StartJumpMarkOperator } from "./impls/StartJumpMarkOperator";
@@ -183,6 +185,8 @@ export class OperatorRegistryFactory {
     private readonly openHintOperator: OpenHintOperator,
     @inject(TabopenHintOperator)
     private readonly tabopenHintOperator: TabopenHintOperator,
+    @inject(SplitHintOperator)
+    private readonly splitHintOperator: SplitHintOperator,
     @inject(WinopenHintOperator)
     private readonly winopenHintOperator: WinopenHintOperator,
     @inject(OpenCommandHintOperator)
@@ -205,6 +209,7 @@ export class OperatorRegistryFactory {
     r.register(this.cancelOperator);
     r.register(this.closeTabOperator);
     r.register(this.closeTabRightOperator);
+    for (const op of SplitTabOperator.all()) r.register(op);
     r.register(this.duplicateTabOperator);
     r.register(this.findNextOperator);
     r.register(this.findPrevOperator);
@@ -258,6 +263,7 @@ export class OperatorRegistryFactory {
     r.register(this.yankLinkTextOperator);
     r.register(this.openHintOperator);
     r.register(this.tabopenHintOperator);
+    r.register(this.splitHintOperator);
     r.register(this.winopenHintOperator);
     r.register(this.openCommandHintOperator);
     r.register(this.tabopenCommandHintOperator);

@@ -7,6 +7,7 @@ import { OpenCommand } from "../../src/background/command/OpenCommand";
 import { SetCommand } from "../../src/background/command/SetCommand";
 import { TabOpenCommand } from "../../src/background/command/TabOpenCommand";
 import { TabQueryHelper } from "../../src/background/command/TabQueryHelper";
+import { VsplitCommand } from "../../src/background/command/VsplitCommand";
 import { WindowOpenCommand } from "../../src/background/command/WindowOpenCommand";
 import { ColorSchemeProperty } from "../../src/background/property/ColorSchemeProperty";
 import { CompleteProperty } from "../../src/background/property/CompleteProperty";
@@ -141,6 +142,7 @@ describe("command completion integration", () => {
       new OpenCommand(search, propertySettings),
       new TabOpenCommand(search, propertySettings),
       new WindowOpenCommand(search, propertySettings),
+      new VsplitCommand(search, propertySettings),
       new SetCommand(propertySettings, properties, new MockConsoleClient()),
     ])
       registry.register(command);
@@ -155,6 +157,7 @@ describe("command completion integration", () => {
       "open",
       "tabopen",
       "winopen",
+      "vsplit",
       "set",
     ]);
     expect(await names("b")).toEqual(["buffer", "bdelete", "bdeletes"]);
@@ -204,7 +207,7 @@ describe("command completion integration", () => {
     ]);
   });
 
-  it.each(["open", "tabopen", "winopen"])(
+  it.each(["open", "tabopen", "winopen", "vsplit", "vs"])(
     "routes %s bookmark queries to the browser and prefixes selected values",
     async (command) => {
       const groups = await sut.getCompletions(`${command} getting`);

@@ -46,6 +46,23 @@ numeric marks (`[A-Z0-9]`) store the position and the tab.
 - <kbd>z</kbd><kbd>p</kbd>: pin the curent tab tab
 - <kbd>z</kbd><kbd>d</kbd>: duplicate the current tab
 
+## Split View
+
+- `sv` (`tabs.split`): duplicate the current tab and show both copies side by side.
+- `sJ` (`tabs.split.next`): pair the current tab with the next tab.
+- `sK` (`tabs.split.prev`): pair the current tab with the previous tab.
+- `ss` (`tabs.split.focus`): focus the other tab in the pair.
+- `so` (`tabs.unsplit`): separate the tabs, keeping both open.
+- `;s` (`hint.split`): choose a link with hints and open it beside the current tab.
+
+`sJ` and `sK` stop at the ends of the tab bar. Both tabs must be outside
+Split View and have the same pinned state and group (or both be ungrouped).
+
+These commands use the browser's native Split View. A browser may support
+Split View in its UI without exposing it to extensions. For example, `ss`
+can work when the browser exposes split IDs but does not allow extensions
+to create or separate pairs. Unavailable operations display an error.
+
 ## Console
 
 - <kbd>:</kbd>: open the console

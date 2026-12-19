@@ -5,6 +5,7 @@ import { OpenHintAction } from "./OpenHintAction";
 import { OpenImageHintAction } from "./OpenImageHintAction";
 import { OpenSourceHintAction } from "./OpenSourceHintAction";
 import { QuickHintAction } from "./QuickHintAction";
+import { SplitHintAction } from "./SplitHintAction";
 import { TabopenCommandHintAction } from "./TabopenCommandHintAction";
 import { TabopenHintAction } from "./TabopenHintAction";
 import type { HintAction } from "./types";
@@ -34,6 +35,8 @@ export class HintActionFactoryImpl implements HintActionFactory {
     private readonly openHintAction: OpenHintAction,
     @inject(TabopenHintAction)
     private readonly tabopenHintAction: TabopenHintAction,
+    @inject(SplitHintAction)
+    private readonly splitHintAction: SplitHintAction,
     @inject(WinopenHintAction)
     private readonly winopenHintAction: WinopenHintAction,
     @inject(OpenCommandHintAction)
@@ -59,6 +62,8 @@ export class HintActionFactoryImpl implements HintActionFactory {
         return this.openHintAction;
       case "hint.tabopen":
         return this.tabopenHintAction;
+      case "hint.split":
+        return this.splitHintAction;
       case "hint.winopen":
         return this.winopenHintAction;
       case "hint.command.open":
