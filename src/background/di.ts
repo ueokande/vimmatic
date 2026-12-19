@@ -2,8 +2,11 @@ import { buildProviderModule } from "@inversifyjs/binding-decorators";
 import { Container } from "inversify";
 import { CommandRegistryFactory } from "./command";
 import { CommandRegistry } from "./command/CommandRegistry";
-import { OperatorRegistryFactory } from "./operators";
-import { OperatorRegistry } from "./operators/OperatorRegistry";
+import { registerOperators } from "./operators";
+import {
+  OperatorRegistry,
+  OperatorRegistryImpl,
+} from "./operators/OperatorRegistry";
 import { createPropertyRegistry } from "./property";
 import { PropertyRegistry } from "./property/PropertyRegistry";
 import {
@@ -63,8 +66,9 @@ container.bind(PropertyRegistry).toConstantValue(createPropertyRegistry());
 container
   .bind(CommandRegistry)
   .toConstantValue(container.get(CommandRegistryFactory).create());
-container
-  .bind(OperatorRegistry)
-  .toConstantValue(container.get(OperatorRegistryFactory).create());
+// RepeatLastOperator needs the same registry while operators are being resolved.
+const operatorRegistry = new OperatorRegistryImpl();
+container.bind(OperatorRegistry).toConstantValue(operatorRegistry);
+registerOperators(container, operatorRegistry);
 
 export { container };
