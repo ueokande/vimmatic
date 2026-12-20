@@ -1,9 +1,9 @@
 import { provide } from "@inversifyjs/binding-decorators";
 import { inject, multiInject } from "inversify";
 import { HintClient } from "../clients/HintClient";
+import { AttributeHandler } from "./handlers/AttributeHandler";
 import type { HintContext } from "./handlers/HintTargetHandler";
 import { HintTargetHandler } from "./handlers/HintTargetHandler";
-
 import type { HintTarget } from "./types";
 import { HintAction } from "./types";
 
@@ -14,6 +14,7 @@ export class QuickHintAction implements HintAction {
   constructor(
     @inject(HintClient)
     private readonly hintClient: HintClient,
+    @inject(AttributeHandler) private readonly fallback: AttributeHandler,
     @multiInject(HintTargetHandler) handlers: HintTargetHandler[],
   ) {
     for (const handler of handlers) {
@@ -30,14 +31,7 @@ export class QuickHintAction implements HintAction {
   }
 
   lookupTargetSelector(): string {
-    return [
-      ...this.handlers.keys(),
-      "[contenteditable=true]",
-      '[contenteditable=""]',
-      '[tabindex]:not([tabindex="-1"])',
-      '[role="button"]',
-      "[onclick]",
-    ].join(",");
+    return [...this.handlers.keys(), ...this.fallback.selectors].join(",");
   }
 
   async activate(
@@ -66,12 +60,9 @@ export class QuickHintAction implements HintAction {
       focus: () =>
         this.hintClient.focusElement(tabId, target.frameId, target.element),
     };
-    const handler = this.handlers.get(element.tagName.toLowerCase());
-    if (handler) return handler.activate(context);
-
-    // Generic selectors also match native controls. Their tag-specific action takes precedence.
-    if (element.attributes.contenteditable) return context.focus();
-    if (element.attributes.tabindex || element.attributes.onclick)
-      return context.click();
+    // A native control may also match an attribute selector.
+    const handler =
+      this.handlers.get(element.tagName.toLowerCase()) ?? this.fallback;
+    return handler.activate(context);
   }
 }

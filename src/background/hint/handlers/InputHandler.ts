@@ -15,15 +15,9 @@ const clickableTypes = new Set([
 
 @provide(HintTargetHandler)
 export class InputHandler implements HintTargetHandler {
-  readonly tags = ["input", "textarea"];
+  readonly tags = ["input"];
   activate({ element, click, focus }: HintContext): Promise<void> {
     const type = element.attributes.type?.toLowerCase();
-    if (
-      element.tagName.toLowerCase() === "input" &&
-      type &&
-      clickableTypes.has(type)
-    )
-      return click();
-    return focus();
+    return type && clickableTypes.has(type) ? click() : focus();
   }
 }

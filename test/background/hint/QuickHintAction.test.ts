@@ -1,13 +1,16 @@
 import { describe, expect, test, vi } from "vitest";
+import { AttributeHandler } from "../../../src/background/hint/handlers/AttributeHandler";
 import { ButtonHandler } from "../../../src/background/hint/handlers/ButtonHandler";
 import { InputHandler } from "../../../src/background/hint/handlers/InputHandler";
 import { LinkHandler } from "../../../src/background/hint/handlers/LinkHandler";
+import { TextAreaHandler } from "../../../src/background/hint/handlers/TextAreaHandler";
 import { QuickHintAction } from "../../../src/background/hint/QuickHintAction";
 import { MockHintClient } from "../mock/MockHintClient";
 import { MockTabPresenter } from "../mock/MockTabPresenter";
 
 function quickHint(client: MockHintClient, presenter: MockTabPresenter) {
-  return new QuickHintAction(client, [
+  return new QuickHintAction(client, new AttributeHandler(), [
+    new TextAreaHandler(),
     new ButtonHandler(),
     new InputHandler(),
     new LinkHandler(presenter),
@@ -18,6 +21,22 @@ describe("QuickHintAction", () => {
   const hintClient = new MockHintClient();
   const tabPresenter = new MockTabPresenter();
   const sut = quickHint(hintClient, tabPresenter);
+
+  test("uses a native textarea handler even with button-like attributes", async () => {
+    vi.spyOn(hintClient, "getElement").mockResolvedValue({
+      tagName: "textarea",
+      attributes: { type: "submit", tabindex: "0" },
+    });
+    const focus = vi.spyOn(hintClient, "focusElement").mockResolvedValue();
+    const click = vi.spyOn(hintClient, "clickElement").mockResolvedValue();
+    await sut.activate(
+      1,
+      { frameId: 0, element: "a", tag: "a" },
+      { newTab: false, background: false },
+    );
+    expect(focus).toHaveBeenCalledWith(1, 0, "a");
+    expect(click).not.toHaveBeenCalled();
+  });
 
   test("includes the registered tags in the lookup selector", () => {
     expect(sut.lookupTargetSelector().split(",")).toEqual(

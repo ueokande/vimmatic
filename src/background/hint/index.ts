@@ -1,3 +1,4 @@
+import "./handlers/TextAreaHandler";
 import "./handlers/ButtonHandler";
 import "./handlers/InputHandler";
 import "./handlers/LinkHandler";
