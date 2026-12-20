@@ -1,10 +1,12 @@
-import { inject, injectable } from "inversify";
+import { provide } from "@inversifyjs/binding-decorators";
+import { inject } from "inversify";
 import { z } from "zod";
 import { ContentMessageClient } from "../../clients/ContentMessageClient";
 import { PropertySettings } from "../../settings/PropertySettings";
-import type { Operator, OperatorContext } from "../types";
+import type { OperatorContext } from "../types";
+import { Operator } from "../types";
 
-@injectable()
+@provide(Operator)
 export class VerticalScrollOperator implements Operator {
   constructor(
     @inject(ContentMessageClient)

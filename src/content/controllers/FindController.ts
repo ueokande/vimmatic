@@ -1,9 +1,18 @@
-import { inject, injectable } from "inversify";
+import { provide } from "@inversifyjs/binding-decorators";
+import { inject } from "inversify";
 import type { FindQuery } from "../../shared/findQuery";
+import type { ContentReceiver } from "../messaging/ContentRoutes";
+import { ContentRoutes } from "../messaging/ContentRoutes";
 import { FindUseCase } from "../usecases/FindUseCase";
 
-@injectable()
-export class FindController {
+@provide(ContentRoutes)
+export class FindController implements ContentRoutes {
+  registerContentRoutes(receiver: ContentReceiver) {
+    receiver.route("find.next").to(this.findNext.bind(this));
+    receiver.route("find.prev").to(this.findPrev.bind(this));
+    receiver.route("find.clear.selection").to(this.clearSelection.bind(this));
+  }
+
   constructor(
     @inject(FindUseCase)
     private readonly findUseCase: FindUseCase,

@@ -1,7 +1,8 @@
-import { injectable } from "inversify";
-import type { Operator } from "../types";
+import { provide } from "@inversifyjs/binding-decorators";
 
-@injectable()
+import { Operator } from "../types";
+
+@provide(Operator)
 export class PinTabOperator implements Operator {
   name(): string {
     return "tabs.pin";

@@ -1,10 +1,20 @@
-import { inject, injectable } from "inversify";
+import { provide } from "@inversifyjs/binding-decorators";
+import { inject } from "inversify";
 import type { Completions } from "../../shared/completions";
+import type { BackgroundReceiver } from "../messaging/BackgroundRoutes";
+import { BackgroundRoutes } from "../messaging/BackgroundRoutes";
 import type { RequestContext } from "../messaging/types";
 import { CommandUseCase } from "../usecases/CommandUseCase";
 
-@injectable()
-export class CommandController {
+@provide(BackgroundRoutes)
+export class CommandController implements BackgroundRoutes {
+  registerBackgroundRoutes(receiver: BackgroundReceiver) {
+    receiver.route("console.command.enter").to(this.exec.bind(this));
+    receiver
+      .route("console.command.completions")
+      .to(this.getCompletions.bind(this));
+  }
+
   constructor(
     @inject(CommandUseCase)
     private readonly commandUseCase: CommandUseCase,

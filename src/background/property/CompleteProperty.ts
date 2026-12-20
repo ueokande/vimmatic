@@ -1,4 +1,6 @@
-import type { Property, PropertyType } from "./types";
+import { provide } from "@inversifyjs/binding-decorators";
+import type { PropertyType } from "./types";
+import { Property } from "./types";
 
 enum Complete {
   SearchEngines = "s",
@@ -6,6 +8,7 @@ enum Complete {
   History = "h",
 }
 
+@provide(Property)
 export class CompleteProperty implements Property {
   name() {
     return "complete";

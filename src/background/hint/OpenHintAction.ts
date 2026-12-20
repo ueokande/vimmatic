@@ -1,10 +1,13 @@
-import { inject, injectable } from "inversify";
+import { provide } from "@inversifyjs/binding-decorators";
+import { inject } from "inversify";
 import { HintClient } from "../clients/HintClient";
 import { TabPresenter } from "../presenters/TabPresenter";
-import type { HintAction, HintTarget } from "./types";
+import type { HintTarget } from "./types";
+import { HintAction } from "./types";
 
-@injectable()
+@provide(HintAction)
 export class OpenHintAction implements HintAction {
+  readonly name = "hint.open";
   constructor(
     @inject(HintClient)
     private readonly hintClient: HintClient,

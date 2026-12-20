@@ -1,5 +1,8 @@
-import type { Command, CommandContext, Completions } from "./types";
+import { provide } from "@inversifyjs/binding-decorators";
+import type { CommandContext, Completions } from "./types";
+import { Command } from "./types";
 
+@provide(Command)
 export class QuitAllCommand implements Command {
   names(): string[] {
     return ["qa", "quitall"];

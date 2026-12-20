@@ -1,14 +1,15 @@
-import { inject, injectable } from "inversify";
+import { inject, injectable, multiInject } from "inversify";
 import { ReceiverWithContext } from "../../messaging";
 import type { Schema } from "../../messaging/schema/background";
 import { ConsoleClient } from "../clients/ConsoleClient";
-import { AddonEnabledController } from "../controllers/AddonEnabledController";
-import { CommandController } from "../controllers/CommandController";
-import { ConsoleController } from "../controllers/ConsoleController";
-import { FindController } from "../controllers/FindController";
-import { KeyController } from "../controllers/KeyController";
-import { OperationController } from "../controllers/OperationController";
-import { SettingsController } from "../controllers/SettingsController";
+import { BackgroundRoutes } from "./BackgroundRoutes";
+import "../controllers/AddonEnabledController";
+import "../controllers/CommandController";
+import "../controllers/ConsoleController";
+import "../controllers/FindController";
+import "../controllers/KeyController";
+import "../controllers/OperationController";
+import "../controllers/SettingsController";
 import type { RequestContext } from "./types";
 
 @injectable()
@@ -17,61 +18,12 @@ export class BackgroundMessageListener {
     new ReceiverWithContext();
 
   constructor(
-    @inject(AddonEnabledController)
-    addonEnabledController: AddonEnabledController,
-    @inject(SettingsController)
-    settingsController: SettingsController,
-    @inject(CommandController)
-    commandController: CommandController,
-    @inject(OperationController)
-    operationController: OperationController,
-    @inject(KeyController)
-    keyController: KeyController,
-    @inject(ConsoleController)
-    consoleController: ConsoleController,
-    @inject(FindController)
-    findController: FindController,
-    @inject(ConsoleClient)
-    private readonly consoleClient: ConsoleClient,
+    @multiInject(BackgroundRoutes) controllers: BackgroundRoutes[],
+    @inject(ConsoleClient) private readonly consoleClient: ConsoleClient,
   ) {
-    this.receiver
-      .route("background.operation")
-      .to(operationController.exec.bind(operationController));
-    this.receiver
-      .route("console.command.enter")
-      .to(commandController.exec.bind(commandController));
-    this.receiver
-      .route("console.command.completions")
-      .to(commandController.getCompletions.bind(commandController));
-    this.receiver
-      .route("console.find.enter")
-      .to(findController.exec.bind(findController));
-    this.receiver
-      .route("console.find.completions")
-      .to(findController.getCompletions.bind(findController));
-    this.receiver
-      .route("console.resize")
-      .to(consoleController.resize.bind(consoleController));
-    this.receiver
-      .route("settings.get.property")
-      .to(settingsController.getProperty.bind(settingsController));
-    this.receiver
-      .route("addon.enabled")
-      .to(addonEnabledController.getEnabled.bind(addonEnabledController));
-    this.receiver
-      .route("settings.get.style")
-      .to(settingsController.getStyle.bind(settingsController));
-    this.receiver
-      .route("settings.query")
-      .to(settingsController.getSettings.bind(settingsController));
-    this.receiver
-      .route("settings.validate")
-      .to(settingsController.validate.bind(settingsController));
-    this.receiver
-      .route("press.key")
-      .to(keyController.pressKey.bind(keyController));
+    for (const controller of controllers)
+      controller.registerBackgroundRoutes(this.receiver);
   }
-
   listen() {
     chrome.runtime.onMessage.addListener(
       (

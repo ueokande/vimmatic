@@ -1,10 +1,12 @@
-import { inject, injectable } from "inversify";
+import { provide } from "@inversifyjs/binding-decorators";
+import { inject } from "inversify";
 import { Mode } from "../../../shared/mode";
 import { HintModeUseCase } from "../../usecases/HintModeUseCase";
 import { ModeUseCase } from "../../usecases/ModeUseCase";
-import type { Operator, OperatorContext } from "../types";
+import type { OperatorContext } from "../types";
+import { Operator } from "../types";
 
-@injectable()
+@provide(Operator)
 export class TabopenCommandHintOperator implements Operator {
   constructor(
     @inject(HintModeUseCase)

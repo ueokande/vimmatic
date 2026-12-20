@@ -1,9 +1,11 @@
-import { inject, injectable } from "inversify";
+import { provide } from "@inversifyjs/binding-decorators";
+import { inject } from "inversify";
 import { z } from "zod";
 import { ConsoleClient } from "../../clients/ConsoleClient";
-import type { Operator, OperatorContext } from "../types";
+import type { OperatorContext } from "../types";
+import { Operator } from "../types";
 
-@injectable()
+@provide(Operator)
 export class ShowTabOpenCommandOperator implements Operator {
   constructor(
     @inject(ConsoleClient)

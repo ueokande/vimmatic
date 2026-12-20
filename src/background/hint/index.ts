@@ -1,0 +1,11 @@
+import "./QuickHintAction";
+import "./OpenImageHintAction";
+import "./YankURLHintAction";
+import "./YankLinkTextHintAction";
+import "./OpenHintAction";
+import "./TabopenHintAction";
+import "./WinopenHintAction";
+import "./OpenCommandHintAction";
+import "./TabopenCommandHintAction";
+import "./WinopenCommandHintAction";
+import "./OpenSourceHintAction";

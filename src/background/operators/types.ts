@@ -10,6 +10,8 @@ export type OperatorContext = {
   };
 };
 
+export const Operator = Symbol("Operator");
+
 export interface Operator {
   name(): string;
 

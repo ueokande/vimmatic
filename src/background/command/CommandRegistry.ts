@@ -1,4 +1,5 @@
-import type { Command } from "./types";
+import { injectable, multiInject } from "inversify";
+import { Command } from "./types";
 
 export interface CommandRegistry {
   register(cmd: Command): void;
@@ -10,7 +11,11 @@ export interface CommandRegistry {
 
 export const CommandRegistry = Symbol("CommandRegistry");
 
+@injectable()
 export class CommandRegistryImpl implements CommandRegistry {
+  constructor(@multiInject(Command) entries: Command[] = []) {
+    for (const entry of entries) this.register(entry);
+  }
   private readonly commands: Command[] = [];
   private readonly commandNames: Map<string, Command> = new Map();
 

@@ -1,4 +1,6 @@
-import type { Property, PropertyType } from "./types";
+import { provide } from "@inversifyjs/binding-decorators";
+import type { PropertyType } from "./types";
+import { Property } from "./types";
 
 enum ColorScheme {
   System = "system",
@@ -6,6 +8,7 @@ enum ColorScheme {
   Dark = "dark",
 }
 
+@provide(Property)
 export class ColorSchemeProperty implements Property {
   name() {
     return "colorscheme";

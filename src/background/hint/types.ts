@@ -8,7 +8,10 @@ export type ActionResult = {
   keepConsole: boolean;
 };
 
+export const HintAction = Symbol("HintAction");
+
 export interface HintAction {
+  readonly name: string;
   description(): string;
 
   lookupTargetSelector(): string;

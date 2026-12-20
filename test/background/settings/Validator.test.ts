@@ -2,7 +2,10 @@ import { describe, expect, test } from "vitest";
 import { CloseTabOperator } from "../../../src/background/operators/impls/CloseTabOperator";
 import { DuplicateTabOperator } from "../../../src/background/operators/impls/DuplicateTabOperator";
 import { OperatorRegistryImpl } from "../../../src/background/operators/OperatorRegistry";
-import { createPropertyRegistry } from "../../../src/background/property";
+import "../../../src/background/property";
+import { buildProviderModule } from "@inversifyjs/binding-decorators";
+import { Container } from "inversify";
+import { PropertyRegistryImpl } from "../../../src/background/property/PropertyRegistry";
 import { Validator } from "../../../src/background/settings/Validator";
 import { Keymaps } from "../../../src/shared/keymaps";
 import { Search } from "../../../src/shared/search";
@@ -12,7 +15,12 @@ describe("Validator", () => {
   operatorRegistry.register(new CloseTabOperator());
   operatorRegistry.register(new DuplicateTabOperator());
 
-  const sut = new Validator(createPropertyRegistry(), operatorRegistry);
+  const container = new Container({ autobind: true });
+  container.load(buildProviderModule());
+  const sut = new Validator(
+    container.get(PropertyRegistryImpl),
+    operatorRegistry,
+  );
 
   test("it do nothing on valid settings", () => {
     sut.validate({});

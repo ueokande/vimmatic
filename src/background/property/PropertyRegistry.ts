@@ -1,4 +1,5 @@
-import type { Property } from "./types";
+import { injectable, multiInject } from "inversify";
+import { Property } from "./types";
 
 export interface PropertyRegistry {
   register(prop: Property): void;
@@ -10,7 +11,11 @@ export interface PropertyRegistry {
 
 export const PropertyRegistry = Symbol("PropertyRegistry");
 
+@injectable()
 export class PropertyRegistryImpl {
+  constructor(@multiInject(Property) entries: Property[] = []) {
+    for (const entry of entries) this.register(entry);
+  }
   private readonly properties: Property[] = [];
 
   private readonly propertyNames: Map<string, Property> = new Map();

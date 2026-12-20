@@ -1,11 +1,24 @@
+import "./usecases/SettingsEventUseCase";
+import "./usecases/AddonEnabledEventUseCase";
+import "./messaging/BackgroundMessageListener";
 import { buildProviderModule } from "@inversifyjs/binding-decorators";
 import { Container } from "inversify";
-import { CommandRegistryFactory } from "./command";
-import { CommandRegistry } from "./command/CommandRegistry";
-import { OperatorRegistryFactory } from "./operators";
-import { OperatorRegistry } from "./operators/OperatorRegistry";
-import { createPropertyRegistry } from "./property";
-import { PropertyRegistry } from "./property/PropertyRegistry";
+import "./command";
+import "./hint";
+import {
+  CommandRegistry,
+  CommandRegistryImpl,
+} from "./command/CommandRegistry";
+import { OperatorRegistration } from "./operators";
+import {
+  OperatorRegistry,
+  OperatorRegistryImpl,
+} from "./operators/OperatorRegistry";
+import "./property";
+import {
+  PropertyRegistry,
+  PropertyRegistryImpl,
+} from "./property/PropertyRegistry";
 import {
   BrowserSettingRepository,
   ChromeBrowserSettingRepositoryImpl,
@@ -59,12 +72,11 @@ if (process.env.BROWSER === "firefox") {
     .bind(BrowserSettingRepository)
     .to(ChromeBrowserSettingRepositoryImpl);
 }
-container.bind(PropertyRegistry).toConstantValue(createPropertyRegistry());
-container
-  .bind(CommandRegistry)
-  .toConstantValue(container.get(CommandRegistryFactory).create());
-container
-  .bind(OperatorRegistry)
-  .toConstantValue(container.get(OperatorRegistryFactory).create());
+container.bind(PropertyRegistry).to(PropertyRegistryImpl).inSingletonScope();
+container.bind(CommandRegistry).to(CommandRegistryImpl).inSingletonScope();
+// RepeatLastOperator needs the registry while the operator collection is resolved.
+const registry = new OperatorRegistryImpl();
+container.bind(OperatorRegistry).toConstantValue(registry);
+container.get(OperatorRegistration).registerInto(registry);
 
 export { container };

@@ -1,11 +1,13 @@
-import { inject, injectable } from "inversify";
+import { provide } from "@inversifyjs/binding-decorators";
+import { inject } from "inversify";
 import { ToolbarPresenter } from "../presenters/ToolbarPresenter";
 import type { SettingsRepository } from "../settings/SettingsRepository";
 import { PermanentSettingsRepository } from "../settings/SettingsRepository";
 import { AddonEnabledUseCase } from "./AddonEnabledUseCase";
+import { EventUseCase } from "./EventUseCase";
 
-@injectable()
-export class AddonEnabledEventUseCase {
+@provide(EventUseCase)
+export class AddonEnabledEventUseCase implements EventUseCase {
   constructor(
     @inject(ToolbarPresenter)
     private readonly toolbarPresenter: ToolbarPresenter,

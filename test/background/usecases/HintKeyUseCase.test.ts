@@ -7,6 +7,7 @@ import { MockHintClient } from "../mock/MockHintClient";
 import { MockHintRepository } from "../mock/MockHintRepository";
 
 class MockHintAction implements HintAction {
+  readonly name = "mock";
   description(): string {
     return "mock";
   }

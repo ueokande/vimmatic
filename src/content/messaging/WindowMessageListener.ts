@@ -1,35 +1,24 @@
-import { inject, injectable } from "inversify";
+import { provide } from "@inversifyjs/binding-decorators";
+import { multiInject } from "inversify";
 import { SimplexReceiverWithContext } from "../../messaging";
 import type { Schema as WindowMessageSchema } from "../../messaging/schema/window";
-import { ConsoleFrameController } from "../controllers/ConsoleFrameController";
-import { TopFrameController } from "../controllers/TopFrameController";
 import type { WindowRequestContext } from "../controllers/types";
+import { MessageListener } from "./MessageListener";
+import { WindowRoutes } from "./WindowRoutes";
 
-@injectable()
+@provide(MessageListener)
 export class WindowMessageListener {
   private readonly receiver: SimplexReceiverWithContext<
     WindowMessageSchema,
     WindowRequestContext
   > = new SimplexReceiverWithContext();
 
-  constructor(
-    @inject(ConsoleFrameController)
-    consoleFrameController: ConsoleFrameController,
-    @inject(TopFrameController)
-    topFrameController: TopFrameController,
-  ) {
-    this.receiver
-      .route("console.unfocus")
-      .to(consoleFrameController.unfocus.bind(consoleFrameController));
-    this.receiver
-      .route("console.ready")
-      .to(consoleFrameController.ready.bind(consoleFrameController));
-    this.receiver
-      .route("notify.frame.id")
-      .to(topFrameController.saveChildFrame.bind(topFrameController));
+  constructor(@multiInject(WindowRoutes) controllers: WindowRoutes[]) {
+    for (const controller of controllers)
+      controller.registerWindowRoutes(this.receiver);
   }
-
   listen() {
+    if (window !== window.top) return;
     window.addEventListener("message", (event: MessageEvent) => {
       const sender = event.source;
       if (

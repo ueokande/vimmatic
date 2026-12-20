@@ -1,11 +1,13 @@
-import { inject, injectable } from "inversify";
+import { provide } from "@inversifyjs/binding-decorators";
+import { inject } from "inversify";
 import { ContentMessageClient } from "../clients/ContentMessageClient";
 import type { SettingsRepository } from "../settings/SettingsRepository";
 import { PermanentSettingsRepository } from "../settings/SettingsRepository";
+import { EventUseCase } from "./EventUseCase";
 import { EventUseCaseHelper } from "./EventUseCaseHelper";
 
-@injectable()
-export class SettingsEventUseCase {
+@provide(EventUseCase)
+export class SettingsEventUseCase implements EventUseCase {
   constructor(
     @inject(PermanentSettingsRepository)
     private readonly settingsRepository: SettingsRepository,

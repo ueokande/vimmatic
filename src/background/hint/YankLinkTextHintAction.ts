@@ -1,11 +1,14 @@
-import { inject, injectable } from "inversify";
+import { provide } from "@inversifyjs/binding-decorators";
+import { inject } from "inversify";
 import { ConsoleClient } from "../clients/ConsoleClient";
 import { HintClient } from "../clients/HintClient";
 import { ClipboardRepository } from "../repositories/ClipboardRepository";
-import type { ActionResult, HintAction, HintTarget } from "./types";
+import type { ActionResult, HintTarget } from "./types";
+import { HintAction } from "./types";
 
-@injectable()
+@provide(HintAction)
 export class YankLinkTextHintAction implements HintAction {
+  readonly name = "hint.yanklinktext";
   constructor(
     @inject(HintClient)
     private readonly hintClient: HintClient,

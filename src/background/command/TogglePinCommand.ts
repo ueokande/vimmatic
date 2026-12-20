@@ -1,11 +1,15 @@
-import type { ConsoleClient } from "../clients/ConsoleClient";
-import type { TabQueryHelper } from "./TabQueryHelper";
-import type { Command, CommandContext, Completions } from "./types";
+import { provide } from "@inversifyjs/binding-decorators";
+import { inject } from "inversify";
+import { ConsoleClient } from "../clients/ConsoleClient";
+import { TabQueryHelper } from "./TabQueryHelper";
+import type { CommandContext, Completions } from "./types";
+import { Command } from "./types";
 
+@provide(Command)
 export class TogglePinCommand implements Command {
   constructor(
-    private readonly tabQueryHelper: TabQueryHelper,
-    private readonly consoleClient: ConsoleClient,
+    @inject(TabQueryHelper) private readonly tabQueryHelper: TabQueryHelper,
+    @inject(ConsoleClient) private readonly consoleClient: ConsoleClient,
   ) {}
 
   names(): string[] {

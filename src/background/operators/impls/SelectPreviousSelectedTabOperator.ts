@@ -1,8 +1,9 @@
-import { inject, injectable } from "inversify";
+import { provide } from "@inversifyjs/binding-decorators";
+import { inject } from "inversify";
 import { LastSelectedTabRepository } from "../../repositories/LastSelectedTabRepository";
-import type { Operator } from "../types";
+import { Operator } from "../types";
 
-@injectable()
+@provide(Operator)
 export class SelectPreviousSelectedTabOperator implements Operator {
   constructor(
     @inject(LastSelectedTabRepository)

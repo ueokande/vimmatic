@@ -1,8 +1,10 @@
-import { injectable } from "inversify";
-import { z } from "zod";
-import type { Operator, OperatorContext } from "../types";
+import { provide } from "@inversifyjs/binding-decorators";
 
-@injectable()
+import { z } from "zod";
+import type { OperatorContext } from "../types";
+import { Operator } from "../types";
+
+@provide(Operator)
 export class CloseTabOperator implements Operator {
   name() {
     return "tabs.close";

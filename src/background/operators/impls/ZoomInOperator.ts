@@ -1,8 +1,9 @@
-import { injectable } from "inversify";
-import type { Operator, OperatorContext } from "../types";
+import { provide } from "@inversifyjs/binding-decorators";
+import type { OperatorContext } from "../types";
+import { Operator } from "../types";
 import { ZoomHelper } from "./ZoomHelper";
 
-@injectable()
+@provide(Operator)
 export class ZoomInOperator implements Operator {
   private readonly zoomHelper = new ZoomHelper();
 

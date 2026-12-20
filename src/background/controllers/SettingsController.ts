@@ -1,9 +1,19 @@
-import { inject, injectable } from "inversify";
+import { provide } from "@inversifyjs/binding-decorators";
+import { inject } from "inversify";
+import type { BackgroundReceiver } from "../messaging/BackgroundRoutes";
+import { BackgroundRoutes } from "../messaging/BackgroundRoutes";
 import type { RequestContext } from "../messaging/types";
 import { SettingsUseCase } from "../usecases/SettingsUseCase";
 
-@injectable()
-export class SettingsController {
+@provide(BackgroundRoutes)
+export class SettingsController implements BackgroundRoutes {
+  registerBackgroundRoutes(receiver: BackgroundReceiver) {
+    receiver.route("settings.get.property").to(this.getProperty.bind(this));
+    receiver.route("settings.get.style").to(this.getStyle.bind(this));
+    receiver.route("settings.query").to(this.getSettings.bind(this));
+    receiver.route("settings.validate").to(this.validate.bind(this));
+  }
+
   constructor(
     @inject(SettingsUseCase)
     private readonly settingsUseCase: SettingsUseCase,
