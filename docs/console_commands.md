@@ -77,6 +77,25 @@ You can add `!` to the end of the command to close pinned tabs:
 
 Open a URL or search-engine query in a new window.
 
+## `:vsplit` or `:vs`
+
+Duplicate the current tab in a native split view. With an argument, open
+a URL or search beside the current tab using the same search engines and
+completion as `:open`.
+
+```
+:vs
+:vsplit https://example.org/
+:vs vim tutorial
+```
+
+## `:unsplit`
+
+Separate the current split view into two tabs. Both tabs stay open.
+
+Creating and separating pairs require browser support for the corresponding
+extension APIs. See [Split View shortcuts](keymaps.html#split-view).
+
 ## `:buffer`
 
 Select tabs by URL or title keywords.

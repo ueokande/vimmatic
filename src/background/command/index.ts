@@ -20,6 +20,8 @@ import { TabOpenCommand } from "./TabOpenCommand";
 import { TabQueryHelper } from "./TabQueryHelper";
 import { TogglePinCommand } from "./TogglePinCommand";
 import { UnpinCommand } from "./UnpinCommand";
+import { UnsplitCommand } from "./UnsplitCommand";
+import { VsplitCommand } from "./VsplitCommand";
 import { WindowOpenCommand } from "./WindowOpenCommand";
 
 @injectable()
@@ -60,6 +62,10 @@ export class CommandRegistryFactory {
     registory.register(
       new WindowOpenCommand(this.searchEngineSettings, this.propertySettings),
     );
+    registory.register(
+      new VsplitCommand(this.searchEngineSettings, this.propertySettings),
+    );
+    registory.register(new UnsplitCommand());
     registory.register(new QuitAllCommand());
     registory.register(new QuitCommand());
     registory.register(
