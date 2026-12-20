@@ -1,3 +1,6 @@
+import "./handlers/ButtonHandler";
+import "./handlers/InputHandler";
+import "./handlers/LinkHandler";
 import "./QuickHintAction";
 import "./OpenImageHintAction";
 import "./YankURLHintAction";

@@ -1,13 +1,75 @@
 import { describe, expect, test, vi } from "vitest";
+import { ButtonHandler } from "../../../src/background/hint/handlers/ButtonHandler";
+import { InputHandler } from "../../../src/background/hint/handlers/InputHandler";
+import { LinkHandler } from "../../../src/background/hint/handlers/LinkHandler";
 import { QuickHintAction } from "../../../src/background/hint/QuickHintAction";
 import { MockHintClient } from "../mock/MockHintClient";
 import { MockTabPresenter } from "../mock/MockTabPresenter";
 
+function quickHint(client: MockHintClient, presenter: MockTabPresenter) {
+  return new QuickHintAction(client, [
+    new ButtonHandler(),
+    new InputHandler(),
+    new LinkHandler(presenter),
+  ]);
+}
+
 describe("QuickHintAction", () => {
   const hintClient = new MockHintClient();
   const tabPresenter = new MockTabPresenter();
-  const sut = new QuickHintAction(hintClient, tabPresenter);
+  const sut = quickHint(hintClient, tabPresenter);
 
+  test("includes the registered tags in the lookup selector", () => {
+    expect(sut.lookupTargetSelector().split(",")).toEqual(
+      expect.arrayContaining([
+        "a",
+        "area",
+        "button",
+        "summary",
+        "input",
+        "textarea",
+      ]),
+    );
+  });
+  test.each<{
+    tagName: string;
+    attributes: Record<string, string>;
+    action: "clickElement" | "focusElement";
+  }>([
+    {
+      tagName: "INPUT",
+      attributes: { type: "CHECKBOX", contenteditable: "true" },
+      action: "clickElement",
+    },
+    {
+      tagName: "TEXTAREA",
+      attributes: { onclick: "foo" },
+      action: "focusElement",
+    },
+    { tagName: "SUMMARY", attributes: {}, action: "clickElement" },
+    {
+      tagName: "div",
+      attributes: { contenteditable: "true", tabindex: "1" },
+      action: "focusElement",
+    },
+    { tagName: "div", attributes: { onclick: "foo" }, action: "clickElement" },
+    { tagName: "AREA", attributes: {}, action: "clickElement" },
+  ])(
+    "dispatches $tagName to $action",
+    async ({ tagName, attributes, action }) => {
+      vi.spyOn(hintClient, "getElement").mockResolvedValue({
+        tagName,
+        attributes,
+      });
+      const activate = vi.spyOn(hintClient, action).mockResolvedValue();
+      await sut.activate(
+        10,
+        { frameId: 3, element: "42", tag: "a" },
+        { newTab: false, background: false },
+      );
+      expect(activate).toHaveBeenCalledWith(10, 3, "42");
+    },
+  );
   test("open link in current tab", async () => {
     const mockGetElement = vi
       .spyOn(hintClient, "getElement")
@@ -138,7 +200,7 @@ describe("QuickHintAction", () => {
         }),
     );
     let complete = false;
-    const result = new QuickHintAction(client, presenter)
+    const result = quickHint(client, presenter)
       .activate(
         10,
         { frameId: 0, element: "100", tag: "aa" },
