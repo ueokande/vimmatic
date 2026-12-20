@@ -6,6 +6,8 @@ import { Operator } from "../types";
 
 @provide(Operator)
 export class NavigateHistoryNextOperator implements Operator {
+  readonly repeatable = true;
+
   constructor(
     @inject(NavigateClient)
     private readonly navigateClient: NavigateClient,

@@ -102,3 +102,24 @@ it("resolves content and window routes in the content application", async () => 
   expect(content).toHaveBeenCalledTimes(33);
   expect(frame).toHaveBeenCalledTimes(3);
 });
+
+it("keeps dot repeat separate from tab selection and repeat itself", async () => {
+  const container = await backgroundContainer();
+  const registry = container.get<OperatorRegistry>(OperatorRegistry);
+  for (const name of [
+    "tabs.close",
+    "tabs.duplicate",
+    "navigate.history.next",
+    "zoom.in",
+  ]) {
+    expect(registry.getOperator(name)?.repeatable, name).toBe(true);
+  }
+  for (const name of [
+    "tabs.next",
+    "tabs.pin.toggle",
+    "zoom.neutral",
+    "repeat",
+  ]) {
+    expect(registry.getOperator(name)!.repeatable, name).toBeFalsy();
+  }
+});

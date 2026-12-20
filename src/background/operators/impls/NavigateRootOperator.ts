@@ -4,6 +4,8 @@ import { Operator } from "../types";
 
 @provide(Operator)
 export class NavigateRootOperator implements Operator {
+  readonly repeatable = true;
+
   name() {
     return "navigate.root";
   }

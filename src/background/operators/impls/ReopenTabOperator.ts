@@ -4,6 +4,8 @@ import { Operator } from "../types";
 
 @provide(Operator)
 export class ReopenTabOperator implements Operator {
+  readonly repeatable = true;
+
   name() {
     return "tabs.reopen";
   }

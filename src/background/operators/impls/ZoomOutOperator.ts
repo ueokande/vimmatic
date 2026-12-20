@@ -5,6 +5,8 @@ import { ZoomHelper } from "./ZoomHelper";
 
 @provide(Operator)
 export class ZoomOutOperator implements Operator {
+  readonly repeatable = true;
+
   private readonly zoomHelper = new ZoomHelper();
 
   name() {

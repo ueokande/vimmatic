@@ -6,6 +6,8 @@ import { Operator } from "../types";
 
 @provide(Operator)
 export class CloseTabOperator implements Operator {
+  readonly repeatable = true;
+
   name() {
     return "tabs.close";
   }

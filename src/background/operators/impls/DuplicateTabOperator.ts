@@ -4,6 +4,8 @@ import { Operator } from "../types";
 
 @provide(Operator)
 export class DuplicateTabOperator implements Operator {
+  readonly repeatable = true;
+
   name(): string {
     return "tabs.duplicate";
   }

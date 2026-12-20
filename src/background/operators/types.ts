@@ -13,6 +13,9 @@ export type OperatorContext = {
 export const Operator = Symbol("Operator");
 
 export interface Operator {
+  /** Opt in to dot repeat, independent of the numeric count prefix. */
+  readonly repeatable?: boolean;
+
   name(): string;
 
   schema(): PropsSchema | void;
