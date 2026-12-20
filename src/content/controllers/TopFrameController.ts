@@ -1,9 +1,22 @@
-import { inject, injectable } from "inversify";
+import { provide } from "@inversifyjs/binding-decorators";
+import { inject } from "inversify";
+import type { ContentReceiver } from "../messaging/ContentRoutes";
+import { ContentRoutes } from "../messaging/ContentRoutes";
+import type { WindowReceiver, WindowRoutes } from "../messaging/WindowRoutes";
 import { TopFrameUseCase } from "../usecases/TopFrameUseCase";
 import type { WindowRequestContext } from "./types";
 
-@injectable()
-export class TopFrameController {
+@provide(ContentRoutes)
+export class TopFrameController implements ContentRoutes, WindowRoutes {
+  registerWindowRoutes(receiver: WindowReceiver) {
+    receiver.route("notify.frame.id").to(this.saveChildFrame.bind(this));
+  }
+
+  registerContentRoutes(receiver: ContentReceiver) {
+    receiver.route("get.window.viewport").to(this.getWindowViewport.bind(this));
+    receiver.route("get.frame.position").to(this.getFramePosition.bind(this));
+  }
+
   constructor(
     @inject(TopFrameUseCase)
     private readonly topFrameUseCase: TopFrameUseCase,

@@ -1,9 +1,11 @@
-import { inject, injectable } from "inversify";
+import { provide } from "@inversifyjs/binding-decorators";
+import { inject } from "inversify";
 import { ConsoleClient } from "../../clients/ConsoleClient";
 import { ClipboardRepository } from "../../repositories/ClipboardRepository";
-import type { Operator, OperatorContext } from "../types";
+import type { OperatorContext } from "../types";
+import { Operator } from "../types";
 
-@injectable()
+@provide(Operator)
 export class YankOperator implements Operator {
   constructor(
     @inject(ClipboardRepository)

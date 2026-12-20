@@ -4,6 +4,7 @@ import { BufferDeleteCommand } from "../../src/background/command/BufferDeleteCo
 import { BufferDeletesCommand } from "../../src/background/command/BufferDeletesCommand";
 import { CommandRegistryImpl } from "../../src/background/command/CommandRegistry";
 import { OpenCommand } from "../../src/background/command/OpenCommand";
+import { OpenCommandHelper } from "../../src/background/command/OpenCommandHelper";
 import { SetCommand } from "../../src/background/command/SetCommand";
 import { TabOpenCommand } from "../../src/background/command/TabOpenCommand";
 import { TabQueryHelper } from "../../src/background/command/TabQueryHelper";
@@ -21,6 +22,7 @@ import {
 } from "../../src/background/settings/SettingsRepository";
 import { CommandUseCase } from "../../src/background/usecases/CommandUseCase";
 import type { SerializedSettings } from "../../src/settings/schema";
+import { completionRegistry } from "../background/mock/completionRegistry";
 import { MockConsoleClient } from "../background/mock/MockConsoleClient";
 import { MockLocalStorage } from "../background/mock/MockLocalStorage";
 
@@ -114,20 +116,22 @@ describe("command completion integration", () => {
         visitCount: 1,
       },
     ]);
-    const properties = new PropertyRegistryImpl();
-    for (const property of [
-      new HintcharsProperty(),
-      new SmoothScrollProperty(),
-      new CompleteProperty(),
-      new ColorSchemeProperty(),
-    ])
-      properties.register(property);
     const settings = new TransientSettingsRepositoryImpl(
       new PermanentSettingsRepositoryImpl(),
       new MockLocalStorage<SerializedSettings | undefined>(undefined),
     );
-    const propertySettings = new PropertySettingsImpl(settings, properties);
     const search = new SearchEngineSettingsImpl(settings);
+    const completions = completionRegistry(search);
+    const properties = new PropertyRegistryImpl();
+    for (const property of [
+      new HintcharsProperty(),
+      new SmoothScrollProperty(),
+      new CompleteProperty(completions),
+      new ColorSchemeProperty(),
+    ])
+      properties.register(property);
+    const propertySettings = new PropertySettingsImpl(settings, properties);
+    const openHelper = new OpenCommandHelper(completions, propertySettings);
     const lastTab = {
       getLastSelectedTabId: async () => 4,
       setCurrentTabId: async () => {},
@@ -138,9 +142,9 @@ describe("command completion integration", () => {
       new BufferCommand(lastTab, helper),
       new BufferDeleteCommand(helper),
       new BufferDeletesCommand(helper),
-      new OpenCommand(search, propertySettings),
-      new TabOpenCommand(search, propertySettings),
-      new WindowOpenCommand(search, propertySettings),
+      new OpenCommand(search, openHelper),
+      new TabOpenCommand(search, openHelper),
+      new WindowOpenCommand(search, openHelper),
       new SetCommand(propertySettings, properties, new MockConsoleClient()),
     ])
       registry.register(command);

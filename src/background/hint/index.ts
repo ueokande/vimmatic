@@ -1,0 +1,15 @@
+import "./handlers/TextAreaHandler";
+import "./handlers/ButtonHandler";
+import "./handlers/InputHandler";
+import "./handlers/LinkHandler";
+import "./QuickHintAction";
+import "./OpenImageHintAction";
+import "./YankURLHintAction";
+import "./YankLinkTextHintAction";
+import "./OpenHintAction";
+import "./TabopenHintAction";
+import "./WinopenHintAction";
+import "./OpenCommandHintAction";
+import "./TabopenCommandHintAction";
+import "./WinopenCommandHintAction";
+import "./OpenSourceHintAction";

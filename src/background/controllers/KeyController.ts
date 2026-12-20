@@ -1,4 +1,7 @@
-import { inject, injectable } from "inversify";
+import { provide } from "@inversifyjs/binding-decorators";
+import { inject } from "inversify";
+import type { BackgroundReceiver } from "../messaging/BackgroundRoutes";
+import { BackgroundRoutes } from "../messaging/BackgroundRoutes";
 import type { RequestContext } from "../messaging/types";
 import { HintKeyUseCase } from "../usecases/HintKeyUseCase";
 import { HintModeUseCase } from "../usecases/HintModeUseCase";
@@ -6,8 +9,12 @@ import { MarkJumpUseCase } from "../usecases/MarkJumpUseCase";
 import { MarkSetUseCase } from "../usecases/MarkSetUseCase";
 import { ModeUseCase } from "../usecases/ModeUseCase";
 
-@injectable()
-export class KeyController {
+@provide(BackgroundRoutes)
+export class KeyController implements BackgroundRoutes {
+  registerBackgroundRoutes(receiver: BackgroundReceiver) {
+    receiver.route("press.key").to(this.pressKey.bind(this));
+  }
+
   constructor(
     @inject(MarkSetUseCase)
     private readonly markSetUseCase: MarkSetUseCase,

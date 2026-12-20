@@ -1,5 +1,8 @@
-import type { Property, PropertyType } from "./types";
+import { provide } from "@inversifyjs/binding-decorators";
+import type { PropertyType } from "./types";
+import { Property } from "./types";
 
+@provide(Property)
 export class HintcharsProperty implements Property {
   name() {
     return "hintchars";

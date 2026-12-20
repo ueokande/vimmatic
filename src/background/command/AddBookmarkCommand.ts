@@ -1,8 +1,14 @@
-import type { ConsoleClient } from "../clients/ConsoleClient";
-import type { Command, CommandContext, Completions } from "./types";
+import { provide } from "@inversifyjs/binding-decorators";
+import { inject } from "inversify";
+import { ConsoleClient } from "../clients/ConsoleClient";
+import type { CommandContext, Completions } from "./types";
+import { Command } from "./types";
 
+@provide(Command)
 export class AddBookmarkCommand implements Command {
-  constructor(private readonly consoleClient: ConsoleClient) {}
+  constructor(
+    @inject(ConsoleClient) private readonly consoleClient: ConsoleClient,
+  ) {}
 
   names(): string[] {
     return ["addbookmark"];

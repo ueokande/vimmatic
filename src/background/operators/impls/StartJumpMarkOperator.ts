@@ -1,9 +1,11 @@
-import { inject, injectable } from "inversify";
+import { provide } from "@inversifyjs/binding-decorators";
+import { inject } from "inversify";
 import { Mode } from "../../../shared/mode";
 import { ModeUseCase } from "../../usecases/ModeUseCase";
-import type { Operator, OperatorContext } from "../types";
+import type { OperatorContext } from "../types";
+import { Operator } from "../types";
 
-@injectable()
+@provide(Operator)
 export class StartJumpMarkOperator implements Operator {
   constructor(
     @inject(ModeUseCase)

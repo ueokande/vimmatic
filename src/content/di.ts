@@ -1,3 +1,5 @@
+import "./messaging/WindowMessageListener";
+import "./messaging/ContentMessageListener";
 import { buildProviderModule } from "@inversifyjs/binding-decorators";
 import { Container } from "inversify";
 import {
@@ -8,7 +10,9 @@ import {
   newSender as newWindowMessageSender,
   WindowMessageSender,
 } from "./client/WindowMessageSender";
-
+import { ConsoleFrameController } from "./controllers/ConsoleFrameController";
+import { TopFrameController } from "./controllers/TopFrameController";
+import { WindowRoutes } from "./messaging/WindowRoutes";
 import "./client/AddonEnabledClient";
 import "./client/BackgroundKeyClient";
 import "./client/OperationClient";
@@ -38,5 +42,8 @@ container
 container
   .bind(WindowMessageSender)
   .toConstantValue(newWindowMessageSender(window.top!));
+
+container.bind(WindowRoutes).to(ConsoleFrameController);
+container.bind(WindowRoutes).to(TopFrameController);
 
 export { container };

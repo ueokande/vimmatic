@@ -1,8 +1,10 @@
-import { inject, injectable } from "inversify";
+import { provide } from "@inversifyjs/binding-decorators";
+import { inject } from "inversify";
 import { FindUseCase } from "../../usecases/FindUseCase";
-import type { Operator, OperatorContext } from "../types";
+import type { OperatorContext } from "../types";
+import { Operator } from "../types";
 
-@injectable()
+@provide(Operator)
 export class FindPrevOperator implements Operator {
   constructor(
     @inject(FindUseCase)

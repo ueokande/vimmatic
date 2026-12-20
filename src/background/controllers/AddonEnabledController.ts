@@ -1,9 +1,16 @@
-import { inject, injectable } from "inversify";
+import { provide } from "@inversifyjs/binding-decorators";
+import { inject } from "inversify";
+import type { BackgroundReceiver } from "../messaging/BackgroundRoutes";
+import { BackgroundRoutes } from "../messaging/BackgroundRoutes";
 import type { RequestContext } from "../messaging/types";
 import { AddonEnabledUseCase } from "../usecases/AddonEnabledUseCase";
 
-@injectable()
-export class AddonEnabledController {
+@provide(BackgroundRoutes)
+export class AddonEnabledController implements BackgroundRoutes {
+  registerBackgroundRoutes(receiver: BackgroundReceiver) {
+    receiver.route("addon.enabled").to(this.getEnabled.bind(this));
+  }
+
   constructor(
     @inject(AddonEnabledUseCase)
     private readonly addonEnabledUseCase: AddonEnabledUseCase,

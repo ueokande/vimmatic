@@ -1,7 +1,7 @@
-import { injectable } from "inversify";
-import type { Operator } from "../types";
+import { provide } from "@inversifyjs/binding-decorators";
+import { Operator } from "../types";
 
-@injectable()
+@provide(Operator)
 export class SelectTabPrevOperator implements Operator {
   name() {
     return "tabs.prev";

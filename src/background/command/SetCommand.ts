@@ -1,7 +1,10 @@
-import type { ConsoleClient } from "../clients/ConsoleClient";
-import type { PropertyRegistry } from "../property/PropertyRegistry";
-import type { PropertySettings } from "../settings/PropertySettings";
-import type { Command, CommandContext, Completions } from "./types";
+import { provide } from "@inversifyjs/binding-decorators";
+import { inject } from "inversify";
+import { ConsoleClient } from "../clients/ConsoleClient";
+import { PropertyRegistry } from "../property/PropertyRegistry";
+import { PropertySettings } from "../settings/PropertySettings";
+import type { CommandContext, Completions } from "./types";
+import { Command } from "./types";
 
 const mustNumber = (v: any): number => {
   const num = Number(v);
@@ -11,11 +14,14 @@ const mustNumber = (v: any): number => {
   return num;
 };
 
+@provide(Command)
 export class SetCommand implements Command {
   constructor(
+    @inject(PropertySettings)
     private readonly propretySettings: PropertySettings,
+    @inject(PropertyRegistry)
     private readonly propertyRegsitry: PropertyRegistry,
-    private readonly consoleClient: ConsoleClient,
+    @inject(ConsoleClient) private readonly consoleClient: ConsoleClient,
   ) {}
 
   names(): string[] {

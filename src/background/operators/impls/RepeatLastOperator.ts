@@ -1,9 +1,11 @@
-import { inject, injectable } from "inversify";
+import { provide } from "@inversifyjs/binding-decorators";
+import { inject } from "inversify";
 import { OperatorRegistry } from "../../operators/OperatorRegistry";
 import { RepeatRepository } from "../../repositories/RepeatRepository";
-import type { Operator, OperatorContext } from "../types";
+import type { OperatorContext } from "../types";
+import { Operator } from "../types";
 
-@injectable()
+@provide(Operator)
 export class RepeatLastOperator implements Operator {
   constructor(
     @inject(OperatorRegistry)

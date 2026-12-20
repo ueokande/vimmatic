@@ -1,19 +1,15 @@
-import { inject, injectable } from "inversify";
+import { inject, injectable, multiInject } from "inversify";
 import { KeyController } from "./controllers/KeyController";
 import { SettingsController } from "./controllers/SettingsController";
 import { InputDriver } from "./InputDriver";
-import { ContentMessageListener } from "./messaging/ContentMessageListener";
-import { WindowMessageListener } from "./messaging/WindowMessageListener";
+import { MessageListener } from "./messaging/MessageListener";
 import { PortConnector } from "./PortConnector";
 import { ReadyStatusPresenter } from "./presenters/ReadyStatusPresenter";
 
 @injectable()
 export class Application {
   constructor(
-    @inject(WindowMessageListener)
-    private readonly windowMessageListener: WindowMessageListener,
-    @inject(ContentMessageListener)
-    private readonly contentMessageListener: ContentMessageListener,
+    @multiInject(MessageListener) private readonly listeners: MessageListener[],
     @inject(KeyController)
     private readonly keyController: KeyController,
     @inject(SettingsController)
@@ -25,10 +21,6 @@ export class Application {
   private readonly portConnector = new PortConnector();
 
   init(): Promise<void> {
-    if (window === window.top) {
-      this.windowMessageListener.listen();
-    }
-
     // Install the message listener BEFORE announcing readiness.  This ordering
     // is the readiness handshake: the background only sends messages to frames
     // it has registered in `ReadyFrameRepository`, and that registration is
@@ -37,7 +29,7 @@ export class Application {
     // the background learns about this frame (via the port `onConnect`), the
     // frame is already able to receive messages.  This removes the send/receive
     // race that previously required retries on the background side.
-    this.contentMessageListener.listen();
+    for (const listener of this.listeners) listener.listen();
 
     this.routeFocusEvents();
     this.routeKeymaps();

@@ -16,6 +16,8 @@ export type CommandContext = {
   };
 };
 
+export const Command = Symbol("Command");
+
 export interface Command {
   names(): string[];
 

@@ -1,19 +1,19 @@
-import { inject, injectable } from "inversify";
+import { inject, injectable, multiInject } from "inversify";
 import { FrameClient } from "./clients/FrameClient";
 import { BackgroundMessageListener } from "./messaging/BackgroundMessageListener";
 import { FindPortListener } from "./messaging/FindPortListener";
 import { FindRepository } from "./repositories/FindRepository";
 import { LastSelectedTabRepository } from "./repositories/LastSelectedTabRepository";
 import { ReadyFrameRepository } from "./repositories/ReadyFrameRepository";
-import { AddonEnabledEventUseCase } from "./usecases/AddonEnabledEventUseCase";
+import { EventUseCase } from "./usecases/EventUseCase";
 import { HintModeUseCase } from "./usecases/HintModeUseCase";
 import { ModeUseCase } from "./usecases/ModeUseCase";
-import { SettingsEventUseCase } from "./usecases/SettingsEventUseCase";
 import { VersionUseCase } from "./usecases/VersionUseCase";
 
 @injectable()
 export class Application {
   constructor(
+    @multiInject(EventUseCase) private readonly events: EventUseCase[],
     @inject(BackgroundMessageListener)
     private readonly backgroundMessageListener: BackgroundMessageListener,
     @inject(VersionUseCase)
@@ -24,12 +24,8 @@ export class Application {
     private readonly frameRepository: ReadyFrameRepository,
     @inject(LastSelectedTabRepository)
     private readonly lastSelectedTabRepository: LastSelectedTabRepository,
-    @inject(SettingsEventUseCase)
-    private readonly settingsEventUseCase: SettingsEventUseCase,
     @inject(FrameClient)
     private readonly frameClient: FrameClient,
-    @inject(AddonEnabledEventUseCase)
-    private readonly addonEnabledEventUseCase: AddonEnabledEventUseCase,
     @inject(ModeUseCase)
     private readonly modeUseCase: ModeUseCase,
     @inject(HintModeUseCase)
@@ -42,8 +38,7 @@ export class Application {
   );
 
   run() {
-    this.settingsEventUseCase.registerEvents();
-    this.addonEnabledEventUseCase.registerEvents();
+    for (const event of this.events) event.registerEvents();
 
     chrome.tabs.onUpdated.addListener(async (tabId: number, info) => {
       if (info.status === "complete") {

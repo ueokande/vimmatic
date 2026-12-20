@@ -12,7 +12,10 @@ export class OperatorRegistryImpl {
   private readonly operatorNames: Map<string, Operator> = new Map();
 
   register(operator: Operator): void {
-    this.operatorNames.set(operator.name(), operator);
+    const name = operator.name();
+    if (this.operatorNames.has(name))
+      throw new Error(`Duplicate operator: ${name}`);
+    this.operatorNames.set(name, operator);
   }
 
   getOperator(name: string): Operator | undefined {

@@ -1,36 +1,37 @@
-import { inject, injectable } from "inversify";
-import type { HTMLElementType } from "../../shared/HTMLElementType";
+import { provide } from "@inversifyjs/binding-decorators";
+import { inject, multiInject } from "inversify";
 import { HintClient } from "../clients/HintClient";
-import { TabPresenter } from "../presenters/TabPresenter";
-import type { HintAction, HintTarget } from "./types";
+import { AttributeHandler } from "./handlers/AttributeHandler";
+import type { HintContext } from "./handlers/HintTargetHandler";
+import { HintTargetHandler } from "./handlers/HintTargetHandler";
+import type { HintTarget } from "./types";
+import { HintAction } from "./types";
 
-@injectable()
+@provide(HintAction)
 export class QuickHintAction implements HintAction {
+  readonly name = "hint.quick";
+  private readonly handlers = new Map<string, HintTargetHandler>();
   constructor(
     @inject(HintClient)
     private readonly hintClient: HintClient,
-    @inject(TabPresenter)
-    private readonly tabPresenter: TabPresenter,
-  ) {}
+    @inject(AttributeHandler) private readonly fallback: AttributeHandler,
+    @multiInject(HintTargetHandler) handlers: HintTargetHandler[],
+  ) {
+    for (const handler of handlers) {
+      for (const tag of handler.tags) {
+        if (this.handlers.has(tag))
+          throw new Error(`Duplicate quick hint handler: ${tag}`);
+        this.handlers.set(tag, handler);
+      }
+    }
+  }
 
   description(): string {
     return "Quick hint";
   }
 
   lookupTargetSelector(): string {
-    return [
-      "a",
-      "button",
-      "input",
-      "textarea",
-      "area",
-      "[contenteditable=true]",
-      '[contenteditable=""]',
-      '[tabindex]:not([tabindex="-1"])',
-      '[role="button"]',
-      "[onclick]",
-      "summary",
-    ].join(",");
+    return [...this.handlers.keys(), ...this.fallback.selectors].join(",");
   }
 
   async activate(
@@ -50,88 +51,18 @@ export class QuickHintAction implements HintAction {
       return;
     }
 
-    switch (element.tagName.toLowerCase()) {
-      case "a":
-      case "area":
-        await this.openLink(
-          tabId,
-          target.frameId,
-          {
-            ...element,
-            elementId: target.element,
-          },
-          opts,
-        );
-        break;
-      case "input":
-        switch (element.attributes.type?.toLowerCase()) {
-          case "file":
-          case "checkbox":
-          case "radio":
-          case "submit":
-          case "reset":
-          case "button":
-          case "image":
-          case "color":
-            await this.click(tabId, target.frameId, target.element);
-            break;
-          default:
-            await this.focus(tabId, target.frameId, target.element);
-            break;
-        }
-        break;
-      case "textarea":
-        await this.focus(tabId, target.frameId, target.element);
-        break;
-      case "button":
-      case "summary":
-        await this.click(tabId, target.frameId, target.element);
-        break;
-      default:
-        if (element.attributes.contenteditable) {
-          await this.focus(tabId, target.frameId, target.element);
-        } else if (element.attributes.tabindex || element.attributes.onclick) {
-          await this.click(tabId, target.frameId, target.element);
-        }
-    }
-  }
-
-  private async openLink(
-    tabId: number,
-    frameId: number,
-    element: HTMLElementType & { elementId: string },
-    opts: { newTab: boolean; background: boolean },
-  ): Promise<void> {
-    const href = element.href;
-    const target = element.attributes.target;
-    let openNewtab = opts.newTab;
-    if (target === "_blank") {
-      openNewtab = true;
-    }
-    if (!href || href === "#" || href.startsWith("javascript:")) {
-      await this.click(tabId, frameId, element.elementId);
-      return;
-    }
-    if (openNewtab) {
-      await this.tabPresenter.openNewTab(href, tabId, opts.background);
-    } else {
-      await this.tabPresenter.openToTab(href, tabId);
-    }
-  }
-
-  private async click(
-    tabId: number,
-    frameId: number,
-    elementId: string,
-  ): Promise<void> {
-    await this.hintClient.clickElement(tabId, frameId, elementId);
-  }
-
-  private async focus(
-    tabId: number,
-    frameId: number,
-    elementId: string,
-  ): Promise<void> {
-    await this.hintClient.focusElement(tabId, frameId, elementId);
+    const context: HintContext = {
+      tabId,
+      element,
+      opts,
+      click: () =>
+        this.hintClient.clickElement(tabId, target.frameId, target.element),
+      focus: () =>
+        this.hintClient.focusElement(tabId, target.frameId, target.element),
+    };
+    // A native control may also match an attribute selector.
+    const handler =
+      this.handlers.get(element.tagName.toLowerCase()) ?? this.fallback;
+    return handler.activate(context);
   }
 }

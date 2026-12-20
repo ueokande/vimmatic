@@ -1,8 +1,23 @@
-import { inject, injectable } from "inversify";
+import { provide } from "@inversifyjs/binding-decorators";
+import { inject } from "inversify";
+import type { ContentReceiver } from "../messaging/ContentRoutes";
+import { ContentRoutes } from "../messaging/ContentRoutes";
 import { ScrollPresenter } from "../presenters/ScrollPresenter";
 
-@injectable()
-export class ScrollController {
+@provide(ContentRoutes)
+export class ScrollController implements ContentRoutes {
+  registerContentRoutes(receiver: ContentReceiver) {
+    receiver.route("scroll.vertically").to(this.scrollVertically.bind(this));
+    receiver.route("scroll.horizonally").to(this.scrollHorizonally.bind(this));
+    receiver.route("scroll.pages").to(this.scrollPages.bind(this));
+    receiver.route("scroll.top").to(this.scrollToTop.bind(this));
+    receiver.route("scroll.bottom").to(this.scrollToBottom.bind(this));
+    receiver.route("scroll.home").to(this.scrollToHome.bind(this));
+    receiver.route("scroll.end").to(this.scrollToEnd.bind(this));
+    receiver.route("get.scroll").to(this.getScroll.bind(this));
+    receiver.route("scroll.to").to(this.scrollTo.bind(this));
+  }
+
   constructor(
     @inject(ScrollPresenter)
     private readonly scrollPresenter: ScrollPresenter,

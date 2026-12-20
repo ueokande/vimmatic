@@ -1,9 +1,22 @@
-import { inject, injectable } from "inversify";
+import { provide } from "@inversifyjs/binding-decorators";
+import { inject } from "inversify";
 import type { HTMLElementType } from "../../shared/HTMLElementType";
+import type { ContentReceiver } from "../messaging/ContentRoutes";
+import { ContentRoutes } from "../messaging/ContentRoutes";
 import { HintUseCase } from "../usecases/HintUseCase";
 
-@injectable()
-export class HintController {
+@provide(ContentRoutes)
+export class HintController implements ContentRoutes {
+  registerContentRoutes(receiver: ContentReceiver) {
+    receiver.route("hint.lookup").to(this.lookupTargets.bind(this));
+    receiver.route("hint.assign").to(this.assignTags.bind(this));
+    receiver.route("hint.show").to(this.showHints.bind(this));
+    receiver.route("hint.clear").to(this.clearHints.bind(this));
+    receiver.route("hint.getElement").to(this.getElement.bind(this));
+    receiver.route("hint.focus").to(this.focusElement.bind(this));
+    receiver.route("hint.click").to(this.clickElement.bind(this));
+  }
+
   constructor(
     @inject(HintUseCase)
     private readonly hintUseCase: HintUseCase,

@@ -1,12 +1,15 @@
+import { inject, injectable } from "inversify";
 import type { Completions } from "../../shared/completions";
-import type { LastSelectedTabRepository } from "../repositories/LastSelectedTabRepository";
+import { LastSelectedTabRepository } from "../repositories/LastSelectedTabRepository";
 
 type TabOption = {
   includePinned: boolean;
 };
 
+@injectable()
 export class TabQueryHelper {
   constructor(
+    @inject(LastSelectedTabRepository)
     private readonly lastSelectedTabRepository: LastSelectedTabRepository,
   ) {}
 

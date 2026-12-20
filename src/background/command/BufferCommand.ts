@@ -1,11 +1,16 @@
-import type { LastSelectedTabRepository } from "../repositories/LastSelectedTabRepository";
-import type { TabQueryHelper } from "./TabQueryHelper";
-import type { Command, CommandContext, Completions } from "./types";
+import { provide } from "@inversifyjs/binding-decorators";
+import { inject } from "inversify";
+import { LastSelectedTabRepository } from "../repositories/LastSelectedTabRepository";
+import { TabQueryHelper } from "./TabQueryHelper";
+import type { CommandContext, Completions } from "./types";
+import { Command } from "./types";
 
+@provide(Command)
 export class BufferCommand implements Command {
   constructor(
+    @inject(LastSelectedTabRepository)
     private readonly lastSelectedTabRepository: LastSelectedTabRepository,
-    private readonly tabQueryHelper: TabQueryHelper,
+    @inject(TabQueryHelper) private readonly tabQueryHelper: TabQueryHelper,
   ) {}
 
   names(): string[] {

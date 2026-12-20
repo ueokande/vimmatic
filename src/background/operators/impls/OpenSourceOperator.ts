@@ -1,7 +1,8 @@
-import { injectable } from "inversify";
-import type { Operator, OperatorContext } from "../types";
+import { provide } from "@inversifyjs/binding-decorators";
+import type { OperatorContext } from "../types";
+import { Operator } from "../types";
 
-@injectable()
+@provide(Operator)
 export class OpenSourceOperator implements Operator {
   name() {
     return "navigate.source";

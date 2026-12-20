@@ -1,8 +1,10 @@
-import { injectable } from "inversify";
-import type { Operator } from "../types";
+import { provide } from "@inversifyjs/binding-decorators";
+import { Operator } from "../types";
 
-@injectable()
+@provide(Operator)
 export class UnpinTabOperator implements Operator {
+  readonly repeatable = true;
+
   name(): string {
     return "tabs.unpin";
   }

@@ -1,7 +1,10 @@
-import type { Command, CommandContext, Completions } from "./types";
+import { provide } from "@inversifyjs/binding-decorators";
+import type { CommandContext, Completions } from "./types";
+import { Command } from "./types";
 
 const url = "https://ueokande.github.io/vimmatic/";
 
+@provide(Command)
 export class HelpCommand implements Command {
   names(): string[] {
     return ["h", "help"];

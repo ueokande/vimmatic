@@ -1,10 +1,13 @@
-import type { Property, PropertyType } from "./types";
+import { provide } from "@inversifyjs/binding-decorators";
+import type { PropertyType } from "./types";
+import { Property } from "./types";
 
 enum FindMode {
   Normal = "normal",
   RegExp = "regexp",
 }
 
+@provide(Property)
 export class FindModeProperty implements Property {
   name() {
     return "findmode";

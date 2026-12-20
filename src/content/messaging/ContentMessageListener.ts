@@ -1,147 +1,29 @@
-import { inject, injectable } from "inversify";
+import { provide } from "@inversifyjs/binding-decorators";
+import { multiInject } from "inversify";
 import { Receiver } from "../../messaging";
 import type { Schema } from "../../messaging/schema/content";
-import { AddonEnabledController } from "../controllers/AddonEnabledController";
-import { ConsoleFrameController } from "../controllers/ConsoleFrameController";
-import { FindController } from "../controllers/FindController";
-import { FocusController } from "../controllers/FocusController";
-import { FrameController } from "../controllers/FrameController";
-import { HintController } from "../controllers/HintController";
-import { ModeController } from "../controllers/ModeController";
-import { NavigateController } from "../controllers/NavigateController";
-import { ScrollController } from "../controllers/ScrollController";
-import { SettingsController } from "../controllers/SettingsController";
-import { TopFrameController } from "../controllers/TopFrameController";
+import { ContentRoutes } from "./ContentRoutes";
+import { MessageListener } from "./MessageListener";
+import "../controllers/AddonEnabledController";
+import "../controllers/ConsoleFrameController";
+import "../controllers/FindController";
+import "../controllers/FocusController";
+import "../controllers/FrameController";
+import "../controllers/HintController";
+import "../controllers/ModeController";
+import "../controllers/NavigateController";
+import "../controllers/ScrollController";
+import "../controllers/SettingsController";
+import "../controllers/TopFrameController";
 
-@injectable()
+@provide(MessageListener)
 export class ContentMessageListener {
   private readonly receiver: Receiver<Schema> = new Receiver();
 
-  constructor(
-    @inject(AddonEnabledController)
-    addonEnabledController: AddonEnabledController,
-    @inject(SettingsController)
-    settingsController: SettingsController,
-    @inject(ConsoleFrameController)
-    consoleFrameController: ConsoleFrameController,
-    @inject(NavigateController)
-    navigateController: NavigateController,
-    @inject(FindController)
-    findController: FindController,
-    @inject(ScrollController)
-    scrollController: ScrollController,
-    @inject(FocusController)
-    focusController: FocusController,
-    @inject(ModeController)
-    modeController: ModeController,
-    @inject(FrameController)
-    frameController: FrameController,
-    @inject(TopFrameController)
-    topFrameController: TopFrameController,
-    @inject(HintController)
-    hintController: HintController,
-  ) {
-    this.receiver
-      .route("addon.enable")
-      .to(addonEnabledController.enable.bind(addonEnabledController));
-    this.receiver
-      .route("addon.disable")
-      .to(addonEnabledController.disable.bind(addonEnabledController));
-    this.receiver
-      .route("settings.changed")
-      .to(settingsController.reloadSettings.bind(settingsController));
-    this.receiver
-      .route("navigate.link.next")
-      .to(navigateController.openLinkNext.bind(navigateController));
-    this.receiver
-      .route("navigate.link.prev")
-      .to(navigateController.openLinkPrev.bind(navigateController));
-    this.receiver
-      .route("navigate.history.next")
-      .to(navigateController.openHistoryNext.bind(navigateController));
-    this.receiver
-      .route("navigate.history.prev")
-      .to(navigateController.openHistoryPrev.bind(navigateController));
-    this.receiver
-      .route("console.hide")
-      .to(consoleFrameController.unfocus.bind(consoleFrameController));
-    this.receiver
-      .route("console.resize")
-      .to(consoleFrameController.resize.bind(consoleFrameController));
-    this.receiver
-      .route("find.next")
-      .to(findController.findNext.bind(findController));
-    this.receiver
-      .route("find.prev")
-      .to(findController.findPrev.bind(findController));
-    this.receiver
-      .route("find.clear.selection")
-      .to(findController.clearSelection.bind(findController));
-    this.receiver
-      .route("scroll.vertically")
-      .to(scrollController.scrollVertically.bind(scrollController));
-    this.receiver
-      .route("scroll.horizonally")
-      .to(scrollController.scrollHorizonally.bind(scrollController));
-    this.receiver
-      .route("scroll.pages")
-      .to(scrollController.scrollPages.bind(scrollController));
-    this.receiver
-      .route("scroll.top")
-      .to(scrollController.scrollToTop.bind(scrollController));
-    this.receiver
-      .route("scroll.bottom")
-      .to(scrollController.scrollToBottom.bind(scrollController));
-    this.receiver
-      .route("scroll.home")
-      .to(scrollController.scrollToHome.bind(scrollController));
-    this.receiver
-      .route("scroll.end")
-      .to(scrollController.scrollToEnd.bind(scrollController));
-    this.receiver
-      .route("focus.input")
-      .to(focusController.focusFirstElement.bind(focusController));
-    this.receiver
-      .route("set.mode")
-      .to(modeController.setMode.bind(modeController));
-    this.receiver
-      .route("get.scroll")
-      .to(scrollController.getScroll.bind(scrollController));
-    this.receiver
-      .route("scroll.to")
-      .to(scrollController.scrollTo.bind(scrollController));
-    this.receiver
-      .route("notify.frame.id")
-      .to(frameController.notifyToParent.bind(frameController));
-    this.receiver
-      .route("get.window.viewport")
-      .to(topFrameController.getWindowViewport.bind(topFrameController));
-    this.receiver
-      .route("get.frame.position")
-      .to(topFrameController.getFramePosition.bind(topFrameController));
-    this.receiver
-      .route("hint.lookup")
-      .to(hintController.lookupTargets.bind(hintController));
-    this.receiver
-      .route("hint.assign")
-      .to(hintController.assignTags.bind(hintController));
-    this.receiver
-      .route("hint.show")
-      .to(hintController.showHints.bind(hintController));
-    this.receiver
-      .route("hint.clear")
-      .to(hintController.clearHints.bind(hintController));
-    this.receiver
-      .route("hint.getElement")
-      .to(hintController.getElement.bind(hintController));
-    this.receiver
-      .route("hint.focus")
-      .to(hintController.focusElement.bind(hintController));
-    this.receiver
-      .route("hint.click")
-      .to(hintController.clickElement.bind(hintController));
+  constructor(@multiInject(ContentRoutes) controllers: ContentRoutes[]) {
+    for (const controller of controllers)
+      controller.registerContentRoutes(this.receiver);
   }
-
   listen() {
     chrome.runtime.onMessage.addListener(
       (message: unknown, _sender, sendResponse) => {

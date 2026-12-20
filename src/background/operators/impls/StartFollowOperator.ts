@@ -1,10 +1,12 @@
-import { inject, injectable } from "inversify";
+import { provide } from "@inversifyjs/binding-decorators";
+import { inject } from "inversify";
 import { HintModeUseCase } from "../../usecases/HintModeUseCase";
 import { ModeUseCase } from "../../usecases/ModeUseCase";
+import { Operator } from "../types";
 import { QuickHintOperator } from "./QuickHintOperator";
 
 // "follow.start" is an alias of "quick.hint"
-@injectable()
+@provide(Operator)
 export class StartFollowOperator extends QuickHintOperator {
   // NOTE: esbuild only emits parameter-injection metadata for decorators
   // declared on a class's own constructor, not inherited ones. Without

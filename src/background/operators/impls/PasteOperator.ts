@@ -1,11 +1,13 @@
-import { inject, injectable } from "inversify";
+import { provide } from "@inversifyjs/binding-decorators";
+import { inject } from "inversify";
 import { z } from "zod";
 import * as urls from "../../../shared/urls";
 import { ClipboardRepository } from "../../repositories/ClipboardRepository";
 import { SearchEngineSettings } from "../../settings/SearchEngineSettings";
-import type { Operator, OperatorContext } from "../types";
+import type { OperatorContext } from "../types";
+import { Operator } from "../types";
 
-@injectable()
+@provide(Operator)
 export class PasteOperator implements Operator {
   constructor(
     @inject(ClipboardRepository)

@@ -1,17 +1,18 @@
+import { provide } from "@inversifyjs/binding-decorators";
+import { inject } from "inversify";
 import * as urls from "../../shared/urls";
-import type { PropertySettings } from "../settings/PropertySettings";
-import type { SearchEngineSettings } from "../settings/SearchEngineSettings";
+import { SearchEngineSettings } from "../settings/SearchEngineSettings";
 import { OpenCommandHelper } from "./OpenCommandHelper";
-import type { Command, CommandContext, Completions } from "./types";
+import type { CommandContext, Completions } from "./types";
+import { Command } from "./types";
 
+@provide(Command)
 export class OpenCommand implements Command {
   constructor(
+    @inject(SearchEngineSettings)
     private readonly searchEngineSettings: SearchEngineSettings,
-    propertySettings: PropertySettings,
-    private readonly openCommandHelper: OpenCommandHelper = new OpenCommandHelper(
-      searchEngineSettings,
-      propertySettings,
-    ),
+    @inject(OpenCommandHelper)
+    private readonly openCommandHelper: OpenCommandHelper,
   ) {}
 
   names(): string[] {

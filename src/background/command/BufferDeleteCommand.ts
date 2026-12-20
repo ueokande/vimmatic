@@ -1,8 +1,14 @@
-import type { TabQueryHelper } from "./TabQueryHelper";
-import type { Command, CommandContext, Completions } from "./types";
+import { provide } from "@inversifyjs/binding-decorators";
+import { inject } from "inversify";
+import { TabQueryHelper } from "./TabQueryHelper";
+import type { CommandContext, Completions } from "./types";
+import { Command } from "./types";
 
+@provide(Command)
 export class BufferDeleteCommand implements Command {
-  constructor(private readonly tabQueryHelper: TabQueryHelper) {}
+  constructor(
+    @inject(TabQueryHelper) private readonly tabQueryHelper: TabQueryHelper,
+  ) {}
 
   names(): string[] {
     return ["bd", "bdel", "bdelete"];

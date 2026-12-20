@@ -1,10 +1,20 @@
-import { inject, injectable } from "inversify";
+import { provide } from "@inversifyjs/binding-decorators";
+import { inject } from "inversify";
 import type { Completions } from "../../shared/completions";
+import type { BackgroundReceiver } from "../messaging/BackgroundRoutes";
+import { BackgroundRoutes } from "../messaging/BackgroundRoutes";
 import type { RequestContext } from "../messaging/types";
 import { FindUseCase } from "../usecases/FindUseCase";
 
-@injectable()
-export class FindController {
+@provide(BackgroundRoutes)
+export class FindController implements BackgroundRoutes {
+  registerBackgroundRoutes(receiver: BackgroundReceiver) {
+    receiver.route("console.find.enter").to(this.exec.bind(this));
+    receiver
+      .route("console.find.completions")
+      .to(this.getCompletions.bind(this));
+  }
+
   constructor(
     @inject(FindUseCase)
     private findUseCase: FindUseCase,
