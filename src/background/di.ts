@@ -1,3 +1,6 @@
+import "./completion/BookmarkCompletionProvider";
+import "./completion/HistoryCompletionProvider";
+import "./completion/SearchEngineCompletionProvider";
 import "./usecases/SettingsEventUseCase";
 import "./usecases/AddonEnabledEventUseCase";
 import "./messaging/BackgroundMessageListener";

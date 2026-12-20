@@ -1,15 +1,14 @@
 import { provide } from "@inversifyjs/binding-decorators";
+import { inject } from "inversify";
+import { CompletionRegistry } from "../completion/CompletionRegistry";
 import type { PropertyType } from "./types";
 import { Property } from "./types";
 
-enum Complete {
-  SearchEngines = "s",
-  Bookmarks = "b",
-  History = "h",
-}
-
 @provide(Property)
 export class CompleteProperty implements Property {
+  constructor(
+    @inject(CompletionRegistry) private readonly registry: CompletionRegistry,
+  ) {}
   name() {
     return "complete";
   }
@@ -30,14 +29,8 @@ export class CompleteProperty implements Property {
     if (typeof value !== "string") {
       throw new Error("not a string");
     }
-    Array.from(value as string).forEach((ch) => {
-      if (
-        ch !== Complete.SearchEngines &&
-        ch !== Complete.Bookmarks &&
-        ch !== Complete.History
-      ) {
-        throw new Error(`invalid character: ${ch}`);
-      }
-    });
+    for (const ch of value) {
+      if (!this.registry.get(ch)) throw new Error(`invalid character: ${ch}`);
+    }
   }
 }

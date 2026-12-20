@@ -1,7 +1,9 @@
 import { describe, expect, test } from "vitest";
+import { CompletionRegistry } from "../../../src/background/completion/CompletionRegistry";
 import { CloseTabOperator } from "../../../src/background/operators/impls/CloseTabOperator";
 import { DuplicateTabOperator } from "../../../src/background/operators/impls/DuplicateTabOperator";
 import { OperatorRegistryImpl } from "../../../src/background/operators/OperatorRegistry";
+import { completionRegistry } from "../mock/completionRegistry";
 import "../../../src/background/property";
 import { buildProviderModule } from "@inversifyjs/binding-decorators";
 import { Container } from "inversify";
@@ -17,6 +19,7 @@ describe("Validator", () => {
 
   const container = new Container({ autobind: true });
   container.load(buildProviderModule());
+  container.bind(CompletionRegistry).toConstantValue(completionRegistry());
   const sut = new Validator(
     container.get(PropertyRegistryImpl),
     operatorRegistry,

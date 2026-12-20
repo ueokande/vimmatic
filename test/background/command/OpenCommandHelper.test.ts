@@ -3,6 +3,7 @@ import { OpenCommandHelper } from "../../../src/background/command/OpenCommandHe
 import type { SearchEngineSettings } from "../../../src/background/settings/SearchEngineSettings";
 import type { Search } from "../../../src/shared/search";
 import { asAsyncSpy } from "../../asAsyncSpy";
+import { completionRegistry } from "../mock/completionRegistry";
 import { MockPropertySettings } from "../mock/MockPropertySettings";
 
 class MockSearchEngineSettings implements SearchEngineSettings {
@@ -14,7 +15,10 @@ class MockSearchEngineSettings implements SearchEngineSettings {
 describe("OpenCommandHelper", () => {
   const propertySettings = new MockPropertySettings();
   const searchEngineSettings = new MockSearchEngineSettings();
-  const sut = new OpenCommandHelper(searchEngineSettings, propertySettings);
+  const sut = new OpenCommandHelper(
+    completionRegistry(searchEngineSettings),
+    propertySettings,
+  );
 
   const mockHistorySearch = asAsyncSpy<
     [chrome.history.HistoryQuery],

@@ -1,7 +1,7 @@
 import { provide } from "@inversifyjs/binding-decorators";
 import { inject } from "inversify";
 import * as urls from "../../shared/urls";
-import { PropertySettings } from "../settings/PropertySettings";
+
 import { SearchEngineSettings } from "../settings/SearchEngineSettings";
 import { OpenCommandHelper } from "./OpenCommandHelper";
 import type { CommandContext, Completions } from "./types";
@@ -12,11 +12,8 @@ export class WindowOpenCommand implements Command {
   constructor(
     @inject(SearchEngineSettings)
     private readonly searchEngineSettings: SearchEngineSettings,
-    @inject(PropertySettings) propertySettings: PropertySettings,
-    private readonly openCommandHelper: OpenCommandHelper = new OpenCommandHelper(
-      searchEngineSettings,
-      propertySettings,
-    ),
+    @inject(OpenCommandHelper)
+    private readonly openCommandHelper: OpenCommandHelper,
   ) {}
 
   names(): string[] {
