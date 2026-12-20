@@ -1,6 +1,7 @@
 import { provide } from "@inversifyjs/binding-decorators";
 import { multiInject } from "inversify";
 import { HintAction } from "./types";
+
 export interface HintActionFactory {
   createHintAction(name: string): HintAction;
 }

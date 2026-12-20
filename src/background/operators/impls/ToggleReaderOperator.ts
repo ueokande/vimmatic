@@ -1,5 +1,4 @@
 import { provide } from "@inversifyjs/binding-decorators";
-
 import { Operator } from "../types";
 
 @provide(Operator)

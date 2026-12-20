@@ -1,7 +1,6 @@
 import { provide } from "@inversifyjs/binding-decorators";
 import { inject } from "inversify";
 import * as urls from "../../shared/urls";
-
 import { SearchEngineSettings } from "../settings/SearchEngineSettings";
 import { OpenCommandHelper } from "./OpenCommandHelper";
 import type { CommandContext, Completions } from "./types";

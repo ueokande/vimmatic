@@ -4,6 +4,7 @@ import type { CompletionItem } from "../../shared/completions";
 import { SearchEngineSettings } from "../settings/SearchEngineSettings";
 import { CompletionProvider } from "./CompletionProvider";
 import { getFaviconUrl } from "./utils";
+
 @provide(CompletionProvider)
 export class SearchEngineCompletionProvider implements CompletionProvider {
   readonly key = "s";

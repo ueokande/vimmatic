@@ -2,6 +2,7 @@ import { inject, injectable } from "inversify";
 import { CompletionRegistry } from "../completion/CompletionRegistry";
 import { PropertySettings } from "../settings/PropertySettings";
 import type { Completions } from "./types";
+
 @injectable()
 export class OpenCommandHelper {
   constructor(

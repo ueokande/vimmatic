@@ -13,7 +13,6 @@ import {
 import { ConsoleFrameController } from "./controllers/ConsoleFrameController";
 import { TopFrameController } from "./controllers/TopFrameController";
 import { WindowRoutes } from "./messaging/WindowRoutes";
-
 import "./client/AddonEnabledClient";
 import "./client/BackgroundKeyClient";
 import "./client/OperationClient";

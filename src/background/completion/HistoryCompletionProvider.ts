@@ -3,6 +3,7 @@ import type { CompletionItem } from "../../shared/completions";
 import * as filters from "../command/filters";
 import { CompletionProvider } from "./CompletionProvider";
 import { COMPLETION_ITEM_LIMIT, getFaviconUrl } from "./utils";
+
 @provide(CompletionProvider)
 export class HistoryCompletionProvider implements CompletionProvider {
   readonly key = "h";

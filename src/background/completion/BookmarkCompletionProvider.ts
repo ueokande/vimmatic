@@ -2,6 +2,7 @@ import { provide } from "@inversifyjs/binding-decorators";
 import type { CompletionItem } from "../../shared/completions";
 import { CompletionProvider } from "./CompletionProvider";
 import { COMPLETION_ITEM_LIMIT, getFaviconUrl } from "./utils";
+
 @provide(CompletionProvider)
 export class BookmarkCompletionProvider implements CompletionProvider {
   readonly key = "b";

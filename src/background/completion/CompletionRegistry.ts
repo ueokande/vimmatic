@@ -1,5 +1,6 @@
 import { injectable, multiInject } from "inversify";
 import { CompletionProvider } from "./CompletionProvider";
+
 @injectable()
 export class CompletionRegistry {
   private readonly providers = new Map<string, CompletionProvider>();
